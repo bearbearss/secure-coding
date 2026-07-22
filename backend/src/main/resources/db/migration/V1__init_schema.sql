@@ -1,4 +1,6 @@
 -- Tiny Second-hand Shopping Platform - initial schema
+-- 표준 SQL 문법만 사용 (MySQL 운영 환경과 H2(테스트) 양쪽에서 동일하게 검증됨).
+-- MySQL 8 기본 스토리지 엔진/문자셋이 이미 InnoDB/utf8mb4 이므로 별도 지정을 생략한다.
 
 CREATE TABLE grade (
     id                    BIGINT       NOT NULL AUTO_INCREMENT,
@@ -7,7 +9,7 @@ CREATE TABLE grade (
     min_purchase_amount   BIGINT       NOT NULL DEFAULT 0,
     PRIMARY KEY (id),
     CONSTRAINT uq_grade_name UNIQUE (name)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+);
 
 CREATE TABLE member (
     email                   VARCHAR(255) NOT NULL,
@@ -25,7 +27,7 @@ CREATE TABLE member (
     created_at              DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (email),
     CONSTRAINT fk_member_grade FOREIGN KEY (grade_id) REFERENCES grade (id)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+);
 
 CREATE TABLE category (
     id         BIGINT      NOT NULL AUTO_INCREMENT,
@@ -33,7 +35,7 @@ CREATE TABLE category (
     parent_id  BIGINT      NULL,
     PRIMARY KEY (id),
     CONSTRAINT fk_category_parent FOREIGN KEY (parent_id) REFERENCES category (id)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+);
 
 CREATE TABLE product (
     id              BIGINT       NOT NULL AUTO_INCREMENT,
@@ -47,7 +49,7 @@ CREATE TABLE product (
     PRIMARY KEY (id),
     CONSTRAINT uq_product_code UNIQUE (product_code),
     CONSTRAINT fk_product_category FOREIGN KEY (category_id) REFERENCES category (id)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+);
 
 CREATE TABLE product_option (
     id              BIGINT      NOT NULL AUTO_INCREMENT,
@@ -60,7 +62,7 @@ CREATE TABLE product_option (
     CONSTRAINT uq_product_option UNIQUE (product_id, size, color),
     CONSTRAINT fk_option_product FOREIGN KEY (product_id) REFERENCES product (id),
     CONSTRAINT chk_option_stock_nonneg CHECK (stock_quantity >= 0)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+);
 
 CREATE TABLE cart_item (
     id                  BIGINT   NOT NULL AUTO_INCREMENT,
@@ -73,7 +75,7 @@ CREATE TABLE cart_item (
     CONSTRAINT fk_cart_member FOREIGN KEY (member_email) REFERENCES member (email),
     CONSTRAINT fk_cart_option FOREIGN KEY (product_option_id) REFERENCES product_option (id),
     CONSTRAINT chk_cart_quantity_positive CHECK (quantity > 0)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+);
 
 CREATE TABLE orders (
     id             BIGINT       NOT NULL AUTO_INCREMENT,
@@ -83,7 +85,7 @@ CREATE TABLE orders (
     order_date     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     CONSTRAINT fk_order_member FOREIGN KEY (member_email) REFERENCES member (email)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+);
 
 CREATE TABLE order_item (
     id                  BIGINT NOT NULL AUTO_INCREMENT,
@@ -94,7 +96,7 @@ CREATE TABLE order_item (
     PRIMARY KEY (id),
     CONSTRAINT fk_order_item_order FOREIGN KEY (order_id) REFERENCES orders (id),
     CONSTRAINT fk_order_item_option FOREIGN KEY (product_option_id) REFERENCES product_option (id)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+);
 
 CREATE TABLE payment (
     id               BIGINT       NOT NULL AUTO_INCREMENT,
@@ -107,7 +109,7 @@ CREATE TABLE payment (
     CONSTRAINT uq_payment_number UNIQUE (payment_number),
     CONSTRAINT uq_payment_order UNIQUE (order_id),
     CONSTRAINT fk_payment_order FOREIGN KEY (order_id) REFERENCES orders (id)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+);
 
 CREATE TABLE shipping_info (
     id                BIGINT       NOT NULL AUTO_INCREMENT,
@@ -120,14 +122,14 @@ CREATE TABLE shipping_info (
     PRIMARY KEY (id),
     CONSTRAINT uq_shipping_order UNIQUE (order_id),
     CONSTRAINT fk_shipping_order FOREIGN KEY (order_id) REFERENCES orders (id)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+);
 
 CREATE TABLE review (
     id                  BIGINT       NOT NULL AUTO_INCREMENT,
     order_item_id       BIGINT       NOT NULL,
     member_email        VARCHAR(255) NOT NULL,
     product_option_id   BIGINT       NOT NULL,
-    rating              TINYINT      NOT NULL,
+    rating              INT          NOT NULL,
     content             TEXT         NULL,
     photo_url           VARCHAR(500) NULL,
     created_at          DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -137,7 +139,7 @@ CREATE TABLE review (
     CONSTRAINT fk_review_member FOREIGN KEY (member_email) REFERENCES member (email),
     CONSTRAINT fk_review_option FOREIGN KEY (product_option_id) REFERENCES product_option (id),
     CONSTRAINT chk_review_rating CHECK (rating BETWEEN 1 AND 5)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+);
 
 CREATE INDEX idx_product_category ON product (category_id);
 CREATE INDEX idx_option_product ON product_option (product_id);

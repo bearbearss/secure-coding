@@ -2,6 +2,7 @@ package com.tinyshop.member;
 
 import com.tinyshop.common.config.AppProperties;
 import com.tinyshop.common.exception.AccountLockedException;
+import com.tinyshop.common.exception.BusinessException;
 import com.tinyshop.common.exception.ConflictException;
 import com.tinyshop.common.exception.UnauthorizedException;
 import com.tinyshop.common.security.JwtTokenProvider;
@@ -47,6 +48,9 @@ public class AuthService {
         return MemberResponse.from(memberRepository.save(member));
     }
 
+    // 로그인 실패 횟수/잠금 기록은 이후 UnauthorizedException 등이 던져지더라도 반드시 커밋되어야 한다.
+    // 기본 @Transactional은 RuntimeException 발생 시 전체를 롤백하므로, 이 메서드에서는 그 롤백을 막는다.
+    @Transactional(noRollbackFor = BusinessException.class)
     public LoginResponse login(LoginRequest request) {
         Member member = memberRepository.findByEmail(request.email())
                 .orElseThrow(() -> new UnauthorizedException(GENERIC_LOGIN_FAILURE_MESSAGE));
