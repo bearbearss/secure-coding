@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}홈 - Tiny Second-hand Shop{% endblock %}
+{% block content %}
+<h1>최근 등록 상품</h1>
+<div class="product-grid">
+    {% for p in products %}
+    <div class="product-card">
+        <a href="{{ url_for('product.detail', product_id=p.id) }}">
+            <strong>{{ p.name }}</strong><br>
+            {{ "{:,}".format(p.base_price) }}원
+        </a>
+    </div>
+    {% else %}
+    <p>등록된 상품이 없습니다.</p>
+    {% endfor %}
+</div>
+{% endblock %}

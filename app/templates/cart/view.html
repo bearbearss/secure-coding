@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}장바구니{% endblock %}
+{% block content %}
+<h1>장바구니</h1>
+<table>
+    <tr><th>상품</th><th>옵션</th><th>수량</th><th>담은일시</th><th></th></tr>
+    {% for item in items %}
+    <tr>
+        <td>{{ item.product_option.product.name }}</td>
+        <td>{{ item.product_option.size }} / {{ item.product_option.color }}</td>
+        <td>{{ item.quantity }}</td>
+        <td>{{ item.added_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td>
+            <form method="POST" action="{{ url_for('cart.remove_from_cart', item_id=item.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">삭제</button>
+            </form>
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5">장바구니가 비어 있습니다.</td></tr>
+    {% endfor %}
+</table>
+{% if items %}
+<a href="{{ url_for('order.checkout') }}"><button>주문하기</button></a>
+{% endif %}
+{% endblock %}

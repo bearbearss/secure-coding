@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}주문/결제{% endblock %}
+{% block content %}
+<h1>주문/결제</h1>
+<h2>주문 상품</h2>
+<ul>
+    {% for item in cart_items %}
+    <li>{{ item.product_option.product.name }} ({{ item.product_option.size }}/{{ item.product_option.color }}) x {{ item.quantity }}</li>
+    {% endfor %}
+</ul>
+
+<form method="POST" class="stacked" novalidate>
+    {{ form.hidden_tag() }}
+    <h2>배송지 정보</h2>
+    {{ form.recipient_name.label }} {{ form.recipient_name() }}
+    {{ form.phone.label }} {{ form.phone() }}
+    {{ form.zipcode.label }} {{ form.zipcode() }}
+    {{ form.address_detail.label }} {{ form.address_detail() }}
+
+    <h2>결제 수단</h2>
+    {{ form.payment_method.label }} {{ form.payment_method() }}
+
+    {{ form.submit() }}
+</form>
+{% endblock %}

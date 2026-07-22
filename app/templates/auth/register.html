@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}회원가입{% endblock %}
+{% block content %}
+<h1>회원가입</h1>
+<form method="POST" class="stacked" novalidate>
+    {{ form.hidden_tag() }} {# CSRF 토큰 자동 삽입 #}
+    {% for field in [form.email, form.password, form.confirm_password, form.name, form.phone, form.address] %}
+        {{ field.label }}
+        {{ field() }}
+        {% for error in field.errors %}<small class="error">{{ error }}</small>{% endfor %}
+    {% endfor %}
+    {{ form.submit() }}
+</form>
+{% endblock %}
