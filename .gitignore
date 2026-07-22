@@ -1,11 +1,28 @@
-__pycache__/
-*.pyc
+# Java / Maven
+backend/target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# Env / secrets
 .env
-instance/
-app/static/uploads/*
-!app/static/uploads/.gitkeep
-.pytest_cache/
-venv/
-.venv/
-*.db
+*.env.local
+backend/src/main/resources/application-local.yml
+
+# Uploaded files (dev)
+backend/uploads/
+
+# Node / frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/*.local
+
+# IDE
+.idea/
+*.iml
+.vscode/
 .DS_Store
+
+# Logs
+*.log
