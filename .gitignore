@@ -11,6 +11,8 @@ backend/src/main/resources/application-local.yml
 
 # Uploaded files (dev)
 backend/uploads/
+backend/data/
+backend/build-uploads-test/
 
 # Node / frontend
 frontend/node_modules/
